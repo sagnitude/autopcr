@@ -226,6 +226,8 @@ async def check_validate(botev: BotEvent, qq: str, cnt: int = 1):
 
 async def is_valid_qq(qq: str):
     qq = str(qq)
+    if qq in {str(user_id) for user_id in hoshino.config.SUPERUSERS}:
+        return True
     enable_groups = await sv.get_enable_groups()
     bot = nonebot.get_bot()
     

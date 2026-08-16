@@ -1374,6 +1374,8 @@ class database():
 
     @lazy_property
     def campaign_free_gacha(self) -> Dict[int, CampaignFreegacha]:
+        if not self.dbmgr.has_table('campaign_freegacha'):
+            return {}
         with self.dbmgr.session() as db:
             return (
                 CampaignFreegacha.query(db)
@@ -1382,6 +1384,8 @@ class database():
         
     @lazy_property
     def campaign_free_gacha_data(self) -> Dict[int, List[CampaignFreegachaDatum]]:
+        if not self.dbmgr.has_table('campaign_freegacha_data'):
+            return {}
         with self.dbmgr.session() as db:
             return (
                 CampaignFreegachaDatum.query(db)
@@ -1435,6 +1439,8 @@ class database():
 
     @lazy_property
     def campaign_gacha(self) -> Dict[int, CampaignFreegacha]:
+        if not self.dbmgr.has_table('campaign_freegacha'):
+            return {}
         with self.dbmgr.session() as db:
             return (
                 CampaignFreegacha.query(db)

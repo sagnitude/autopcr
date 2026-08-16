@@ -2,7 +2,7 @@ import os, json, re
 from typing import Dict, Pattern, Tuple
 from ..constants import CACHE_DIR, DATA_DIR
 from .assetmgr import assetmgr
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import Session
 from ..util.logger import instance as logger
 
@@ -47,6 +47,9 @@ class dbmgr:
 
     def session(self) -> Session:
         return Session(self._engine)
+
+    def has_table(self, table_name: str) -> bool:
+        return inspect(self._engine).has_table(table_name)
 
     @staticmethod
     def _build_replacer(rainbow: dict) -> Tuple[Dict[str, str], Pattern]:
