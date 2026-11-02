@@ -24,7 +24,7 @@ async def check_version(version):
     now_version = None
     web_version = os.path.join(path, "autopcr", "http_server", "client_version")
     if os.path.exists(web_version):
-        with open(web_version, "r") as f:
+        with open(web_version, "r", encoding="utf-8-sig") as f:
             now_version = f.read().strip()
     version = version.strip()
     if not now_version or now_version != version:
@@ -33,7 +33,7 @@ async def check_version(version):
 
 async def save_version(version):
     web_version = os.path.join(path, "autopcr", "http_server", "client_version")
-    with open(web_version, "w") as f:
+    with open(web_version, "w", encoding="utf-8") as f:
         f.write(version)
 
 async def download_assets(asset_download_urls):
