@@ -27,6 +27,12 @@ PATH = os.path.dirname(os.path.abspath(__file__))
 static_path = os.path.join(PATH, 'ClientApp')
 
 
+async def login_rate_limit_key() -> str:
+    data = await request.get_json(silent=True)
+    qq = data.get('qq') if isinstance(data, dict) else None
+    return f"login:{qq}" if qq else f"login-ip:{request.remote_addr}"
+
+
 class HttpServer:
     def __init__(self, host = '0.0.0.0', port = 2, qq_mod = False):
 
@@ -508,8 +514,8 @@ data: {ret}\n\n'''
             return "", 200
 
         @self.api_limit.route('/login/qq', methods = ['POST'])
-        @rate_limit(1, timedelta(seconds=1))
-        @rate_limit(3, timedelta(minutes=1))
+        @rate_limit(1, timedelta(seconds=1), login_rate_limit_key)
+        @rate_limit(5, timedelta(minutes=1), login_rate_limit_key)
         async def login_qq():
             data = await request.get_json()
             qq = data.get('qq', "")
@@ -538,7 +544,7 @@ data: {ret}\n\n'''
             if self.qq_mod:
                 from ...server import is_valid_qq
                 if not await is_valid_qq(qq):
-                    return "无效的QQ", 400
+                    return "无效的QQ：请输入5-12位数字，且该QQ必须在已启用自动清日常的群中", 400
             usermgr.create(str(qq), str(password))
             login_user(AuthUser(qq))
             return "欢迎回来，" + qq, 200

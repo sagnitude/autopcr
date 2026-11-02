@@ -226,26 +226,28 @@ async def check_validate(botev: BotEvent, qq: str, cnt: int = 1):
 
 async def is_valid_qq(qq: str):
     qq = str(qq)
+    if qq.startswith('g'):
+        gid = qq[1:]
+        return gid.isdigit() and 5 <= len(gid) <= 12 and int(gid) in (await sv.get_enable_groups()).keys()
+    if not qq.isdigit() or not 5 <= len(qq) <= 12:
+        return False
     if qq in {str(user_id) for user_id in hoshino.config.SUPERUSERS}:
         return True
     enable_groups = await sv.get_enable_groups()
     bot = nonebot.get_bot()
     
-    if qq.startswith("g"):
-        gid = qq.lstrip('g')
-        return gid.isdigit() and int(gid) in enable_groups.keys()
-    else:
-        for group_id, self_ids in enable_groups.items():
-            for self_id in self_ids:
-                try:
-                    members = await bot.get_group_member_list(group_id=group_id, self_id=self_id)
-                    for member in members:
-                        if qq == str(member['user_id']):
-                            return True
-                    break
-                except Exception as e:
-                    continue
-        return False
+    for group_id, self_ids in enable_groups.items():
+        for self_id in self_ids:
+            try:
+                members = await bot.get_group_member_list(group_id=group_id, self_id=self_id)
+                for member in members:
+                    if qq == str(member['user_id']):
+                        return True
+                break
+            except Exception as e:
+                logger.warning(f"检查QQ {qq} 是否在群 {group_id} 中失败: {e}")
+                continue
+    return False
 
 def check_final_args_be_empty(func):
     async def wrapper(botev: BotEvent, *args, **kwargs):
